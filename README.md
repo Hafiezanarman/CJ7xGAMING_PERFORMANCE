@@ -3,7 +3,7 @@
 **Hardware-aware Android performance module for gaming. Reversible, thermal-safe, and built on real interfaces only.**
 
 - **Author:** CJ7xGAMING
-- **Version:** 1.0.2
+- **Version:** 1.0.3
 - **Platform:** Android 12–17, ARM64
 - **Root managers:** Magisk, KernelSU, KernelSU-Next, APatch
 - **License:** MIT
@@ -23,7 +23,7 @@ CJ7xGAMING PERFORMANCE is not a pile of `setprop` placeholders. It probes the ac
 | **RAM / ZRAM** | Raises `swappiness` only when ZRAM exists; lowers an unusually aggressive `vfs_cache_pressure` toward 100. | No harmful `swappiness=10`, no `extra_free_kbytes=0`, no LMKD property overwrites. |
 | **I/O** | Scheduler selection (only from the kernel’s available list), safe read-ahead increase, optional I/O stats disable. | Only the detected internal block device is touched. SD cards and USB storage are left alone. |
 | **UI** | Android global animation scales via the supported `settings` command. | No fake `debug.egl.*`, `view.draw_optimize`, or touch `res` properties. |
-| **Gaming** | Foreground package detection, configured game profiles, reversible CPU/GPU game transaction, process `nice` value. | No fake game mode, no forced frequencies, no persistent changes after the game leaves the foreground. |
+| **Gaming** | Foreground package detection, configured profiles, automatic Unity runtime detection, reversible CPU/GPU game transaction, process `nice` value. | No fake game mode, no forced frequencies, no persistent changes after the game leaves the foreground. |
 | **Safety** | Manifest backups, atomic config updates, read-back verification, per-write rollback, thermal guard, boot-loop guard, run lock. | A failed write restores the previous value immediately. Repeated boot failures disable the module. |
 
 ---
@@ -33,13 +33,13 @@ CJ7xGAMING PERFORMANCE is not a pile of `setprop` placeholders. It probes the ac
 - ARM64 Android device (Android 12 / SDK 31 or newer recommended).
 - Magisk 20.4+, KernelSU, KernelSU-Next, or APatch.
 - Root access for the CLI and WebUI controls.
-- The module itself does **not** require BusyBox; it uses POSIX shell and standard Android/toybox tools.
+- The module bundles BusyBox for Android NDK 1.36.1 (ARM64) at `/system/bin/busybox` for consistent archive inspection. Other engines continue to use Android's standard shell and tools; no system applet symlinks are installed. GPL-2.0 attribution and source links are included in `licenses/`.
 
 ---
 
 ## Installation
 
-1. Download `CJ7xGAMING_PERFORMANCE-v1.0.2.zip` from the `dist/` output or a release.
+1. Download `CJ7xGAMING_PERFORMANCE-v1.0.3.zip` from the `dist/` output or a release.
 2. Flash it in Magisk, KernelSU, KernelSU-Next, or APatch (manager support varies by release).
 3. Reboot.
 4. Open the WebUI from your root manager, or run:
@@ -136,15 +136,22 @@ systemless overlay installs `cjxgaming-daemon` in `/system/bin` to forward
 commands to the installed module. Stopping is graceful and rolls back active
 game tuning before the service exits.
 
+The overlay also installs `cjxgaming-tweak` in `/system/bin` as a shortcut for
+the module's reversible, hardware-aware optimizer. Run `cjxgaming-tweak` to
+use the configured CPU profile, or pass `balanced` or `gaming` explicitly.
+BusyBox NDK 1.36.1 is available at `/system/bin/busybox`; for example,
+`busybox unzip -l file.zip`. The module uses this copy to inspect Unity APKs
+when deciding whether to activate automatic game tuning.
+
 ## Root-manager update notifications
 
 `module.prop` points to this repository's raw `update.json`. The manifest
-advertises `v1.0.2` (`versionCode` 10002) and downloads the ZIP from the matching
+advertises `v1.0.3` (`versionCode` 10003) and downloads the ZIP from the matching
 GitHub Release. Install this version once; older installs without `updateJson`
 cannot poll for updates.
 
 To publish a release, push the source to the `main` branch and push a matching
-version tag such as `v1.0.2`. The GitHub Actions workflow builds the ZIP and
+version tag such as `v1.0.3`. The GitHub Actions workflow builds the ZIP and
 attaches it to the release. Keep the manifest version, code, and asset URL
 aligned with `module.prop` and the release asset for every later version.
 
@@ -168,6 +175,13 @@ The foreground package is detected from Android’s activity manager. When a con
 
 When the game leaves the foreground, or the configured thermal limit is reached, the transaction is rolled back to the pre-game values.
 
+Unity apps are detected by checking installed APK archives for `libunity.so` or
+`libil2cpp.so`; results are cached until the app's APK paths change. This
+automatic detection is enabled by default and uses `DEFAULT_GAME_PROFILE`.
+Explicit entries in `gaming.conf` take priority. Set `UNITY_AUTO_DETECT=0` to
+turn it off. Some non-game Unity apps may also match because Android does not
+expose a universal game category for every package.
+
 Add a game:
 
 ```sh
@@ -186,7 +200,7 @@ Runtime settings live in:
 
 Use `action.sh set` or the WebUI to change them. Validated keys include:
 
-`APPLY_ON_BOOT`, `ENABLE_CPU`, `ENABLE_GPU`, `ENABLE_RAM`, `ENABLE_IO`, `ENABLE_GAMING`, `ENABLE_UI`, `CPU_PROFILE`, `GPU_BALANCED_IDLE_TIMER_MS`, `GPU_GAMING_IDLE_TIMER_MS`, `IO_SCHEDULER`, `IO_READ_AHEAD_KB`, `IO_DISABLE_STATS`, `RAM_ZRAM_TUNING`, `RAM_SWAPPINESS`, `UI_ANIMATION_SCALE`, `DEFAULT_GAME_PROFILE`, `GAME_POLL_INTERVAL`, `GAME_RENICE`, `LOG_LEVEL`, `BOOT_GUARD_LIMIT`, `THERMAL_GUARD`, `THERMAL_LIMIT_C`.
+`APPLY_ON_BOOT`, `ENABLE_CPU`, `ENABLE_GPU`, `ENABLE_RAM`, `ENABLE_IO`, `ENABLE_GAMING`, `ENABLE_UI`, `CPU_PROFILE`, `GPU_BALANCED_IDLE_TIMER_MS`, `GPU_GAMING_IDLE_TIMER_MS`, `IO_SCHEDULER`, `IO_READ_AHEAD_KB`, `IO_DISABLE_STATS`, `RAM_ZRAM_TUNING`, `RAM_SWAPPINESS`, `UI_ANIMATION_SCALE`, `DEFAULT_GAME_PROFILE`, `UNITY_AUTO_DETECT`, `GAME_POLL_INTERVAL`, `GAME_RENICE`, `LOG_LEVEL`, `BOOT_GUARD_LIMIT`, `THERMAL_GUARD`, `THERMAL_LIMIT_C`.
 
 Every value is range-checked. Unknown keys and invalid values are rejected.
 
@@ -216,7 +230,7 @@ The build script:
 1. validates every shell script with `sh -n`,
 2. checks the WebUI JavaScript with `node --check` when Node is available,
 3. validates `module.prop`,
-4. creates `dist/CJ7xGAMING_PERFORMANCE-v1.0.2.zip`.
+4. creates `dist/CJ7xGAMING_PERFORMANCE-v1.0.3.zip`.
 
 `sh build.sh` checks the syntax of every shell script, checks the WebUI JavaScript when Node.js is installed, and validates the generated ZIP. Device-level tuning behavior still needs to be reviewed on the target kernel; this source environment cannot establish performance gains or root-manager compatibility on every device.
 
@@ -236,6 +250,7 @@ The build script:
 ├── module.prop
 ├── post-fs-data.sh
 ├── service.sh
+├── system/bin/              # systemless daemon and optimization commands
 ├── uninstall.sh
 └── webroot/                  # AMOLED WebUI (index.html, style.css, app.js)
 ```

@@ -1,19 +1,9 @@
 # Changelog
 
-## 1.0.2
+## 1.0.3
+- Refined WebUI styling for a clearer, more professional dashboard.
+- Added automatic Unity runtime detection for foreground game profiles.
+- Bundled BusyBox NDK 1.36.1 for ARM64 archive inspection and shell utility access.
+- Added a WebUI setting to control Unity auto-detection.
+- Updated release metadata and package version to v1.0.3.
 
-- Fixed WebUI stalls by reusing cached hardware detection on status refreshes.
-- Prevented overlapping automatic status requests in the WebUI.
-- Added a richer frosted-glass theme across panels, controls, and navigation.
-
-## 1.0.1
-
-- Added root-manager update metadata and notification support.
-- Added system daemon controller and WebUI daemon controls.
-
-## 1.0.0
-
-- Initial release with hardware detection, reversible allow-listed tuning,
-  gaming profiles, a root-manager WebUI, and CLI controls.
-- Supports Magisk, KernelSU, KernelSU-Next, and APatch where their module
-  installer and WebUI interfaces are available.
