@@ -3,7 +3,7 @@
 **Hardware-aware Android performance module for gaming. Reversible, thermal-safe, and built on real interfaces only.**
 
 - **Author:** CJ7xGAMING
-- **Version:** 1.0.1
+- **Version:** 1.0.2
 - **Platform:** Android 12–17, ARM64
 - **Root managers:** Magisk, KernelSU, KernelSU-Next, APatch
 - **License:** MIT
@@ -39,7 +39,7 @@ CJ7xGAMING PERFORMANCE is not a pile of `setprop` placeholders. It probes the ac
 
 ## Installation
 
-1. Download `CJ7xGAMING_PERFORMANCE-v1.0.1.zip` from the `dist/` output or a release.
+1. Download `CJ7xGAMING_PERFORMANCE-v1.0.2.zip` from the `dist/` output or a release.
 2. Flash it in Magisk, KernelSU, KernelSU-Next, or APatch (manager support varies by release).
 3. Reboot.
 4. Open the WebUI from your root manager, or run:
@@ -139,12 +139,12 @@ game tuning before the service exits.
 ## Root-manager update notifications
 
 `module.prop` points to this repository's raw `update.json`. The manifest
-advertises `v1.0.1` (`versionCode` 10001) and downloads the ZIP from the matching
+advertises `v1.0.2` (`versionCode` 10002) and downloads the ZIP from the matching
 GitHub Release. Install this version once; older installs without `updateJson`
 cannot poll for updates.
 
 To publish a release, push the source to the `main` branch and push a matching
-version tag such as `v1.0.1`. The GitHub Actions workflow builds the ZIP and
+version tag such as `v1.0.2`. The GitHub Actions workflow builds the ZIP and
 attaches it to the release. Keep the manifest version, code, and asset URL
 aligned with `module.prop` and the release asset for every later version.
 
@@ -216,7 +216,7 @@ The build script:
 1. validates every shell script with `sh -n`,
 2. checks the WebUI JavaScript with `node --check` when Node is available,
 3. validates `module.prop`,
-4. creates `dist/CJ7xGAMING_PERFORMANCE-v1.0.1.zip`.
+4. creates `dist/CJ7xGAMING_PERFORMANCE-v1.0.2.zip`.
 
 `sh build.sh` checks the syntax of every shell script, checks the WebUI JavaScript when Node.js is installed, and validates the generated ZIP. Device-level tuning behavior still needs to be reviewed on the target kernel; this source environment cannot establish performance gains or root-manager compatibility on every device.
 

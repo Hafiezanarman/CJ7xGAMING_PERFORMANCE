@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed WebUI stalls by reusing cached hardware detection on status refreshes.
+- Prevented overlapping automatic status requests in the WebUI.
+- Added a richer frosted-glass theme across panels, controls, and navigation.
+
 ## 1.0.1
 
 - Added root-manager update metadata and notification support.
